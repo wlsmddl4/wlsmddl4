@@ -1,0 +1,68 @@
+:root {
+  /* Color Palette */
+  --color-primary: #0056b3; /* Medical Blue */
+  --color-primary-light: #e6f0fa;
+  --color-secondary: #00a8cc; /* Teal/Cyan */
+  --color-background: #f4f7f6; /* Very light slate/gray */
+  --color-surface: #ffffff;
+  --color-text-main: #333333;
+  --color-text-muted: #6c757d;
+  --color-border: #e2e8f0;
+  
+  /* Status Colors */
+  --color-success: #28a745;
+  --color-error: #dc3545;
+
+  /* Typography */
+  --font-family: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  /* Borders & Shadows */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 20px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.05), 0 4px 6px rgba(0,0,0,0.05);
+
+  /* Transitions */
+  --transition-fast: 0.15s ease-in-out;
+  --transition-normal: 0.3s ease-in-out;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-background);
+  color: var(--color-text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Base styles for scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--border-radius-xl);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
