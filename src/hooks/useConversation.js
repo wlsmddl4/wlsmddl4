@@ -109,7 +109,7 @@ export const useConversation = () => {
 5. **아주 중요:** 대답이 끝날 때는 반드시 치료사에게 궁금했던 점이나 걱정되는 점을 1개 포함하여 **물음표(?)로 역질문**하며 끝맺으세요! (예: "제가 이상한 걸까요?", "꼭 수술해야 하나요?", "어떻게 하는 게 좋을까요?")`;
 
         const model = genAI.getGenerativeModel({ 
-          model: "gemini-1.5-flash",
+          model: "gemini-2.5-flash",
           systemInstruction: systemInstruction 
         });
         
@@ -237,7 +237,7 @@ ${therapistMessages}
 `;
 
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
     const result = await model.generateContent(prompt);
     return result.response.text();
   } catch (error) {

@@ -1,14 +1,12 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const genAI = new GoogleGenerativeAI("AIzaSyBC7wR9GL9ow7z0incAmOMto8-wNLRptgk");
-
 async function run() {
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
-    const result = await model.generateContent("hello");
-    console.log("Success with gemini-pro:", result.response.text());
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=AIzaSyBC7wR9GL9ow7z0incAmOMto8-wNLRptgk`);
+    const data = await response.json();
+    console.log(data.models.map(m => m.name).filter(n => n.includes("gemini")));
   } catch (e) {
-    console.error("API Error gemini-pro:", e.message);
+    console.error("Fetch Error:", e.message);
   }
 }
 
