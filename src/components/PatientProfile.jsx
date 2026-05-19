@@ -6,10 +6,20 @@ const PatientProfile = ({ patient, onEndConsultation }) => {
 
   return (
     <div className="patient-profile">
-      <div className="profile-left" style={{ display: 'flex', gap: 'var(--spacing-xl)', flex: 1 }}>
+      <div className="profile-left">
         <div className="profile-header">
           <div className="profile-avatar">
-            {patient.name.charAt(0)}
+            <img 
+              src={(() => {
+                const genderPrefix = patient.gender === '남성' ? 'm' : 'f';
+                const idx = patient.photoIndex !== undefined ? patient.photoIndex : 0;
+                if (idx <= 3 && genderPrefix === 'm') return `/scenarios/${genderPrefix}${idx}.png`;
+                if (idx <= 1 && genderPrefix === 'f') return `/scenarios/${genderPrefix}${idx}.png`;
+                return `/scenarios/${genderPrefix}${idx}.jpg`;
+              })()} 
+              alt="환자 사진" 
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
           </div>
           <div className="profile-info">
             <h2>{patient.name}</h2>

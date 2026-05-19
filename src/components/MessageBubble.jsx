@@ -27,7 +27,7 @@ const MessageBubble = ({ text, sender }) => {
     const timeout = setTimeout(() => {
       setDisplayedText(prev => prev + mainText[currentIndex]);
       setCurrentIndex(prev => prev + 1);
-    }, 40); // 타이핑 속도 조절
+    }, 10); // 타이핑 속도 조절 (기존 40ms에서 10ms로 단축)
 
     return () => clearTimeout(timeout);
   }, [currentIndex, isTherapist, mainText]);

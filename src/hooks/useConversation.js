@@ -41,31 +41,56 @@ const SCENARIO_TEMPLATES = [
 const getRandomItem = (array) => array[Math.floor(Math.random() * array.length)];
 const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
+const MALE_FIRST_NAMES = ['철수', '민수', '상훈', '현우', '진호', '동건', '재석', '지훈', '성민', '우진', '준호', '태영'];
+const FEMALE_FIRST_NAMES = ['영희', '지영', '수진', '은지', '미란', '지원', '유진', '지현', '수아', '민지', '윤진', '서연'];
+
 const generateRandomScenarios = () => {
   const scenarios = [];
   
-  // Hardcoded profiles to ensure distinct age and visually accurate representations
-  const profiles = [
-    { gender: '남성', age: 55, lastName: '김', firstName: '철수' },
-    { gender: '남성', age: 35, lastName: '이', firstName: '민수' },
-    { gender: '여성', age: 40, lastName: '박', firstName: '지영' },
-    { gender: '여성', age: 62, lastName: '최', firstName: '미란' }
+  // Base demographics (gender pattern for the 4 patients)
+  const baseProfiles = [
+    { gender: '남성', baseAge: 55 },
+    { gender: '남성', baseAge: 35 },
+    { gender: '여성', baseAge: 40 },
+    { gender: '여성', baseAge: 62 }
   ];
 
+  // Shuffle templates so the disease is randomized for each character
+  const shuffledTemplates = [...SCENARIO_TEMPLATES].sort(() => Math.random() - 0.5);
+
+  // 남성/여성 사진 인덱스 풀을 각각 섞어서 중복 없이 배정
+  const malePhotoPool = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
+  const femalePhotoPool = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
+  let maleIdx = 0;
+  let femaleIdx = 0;
+
   for (let i = 0; i < 4; i++) {
-    const template = SCENARIO_TEMPLATES[i];
-    const profile = profiles[i];
+    const template = shuffledTemplates[i];
+    const baseProfile = baseProfiles[i];
+    
+    const lastName = getRandomItem(LAST_NAMES);
+    const firstName = getRandomItem(baseProfile.gender === '남성' ? MALE_FIRST_NAMES : FEMALE_FIRST_NAMES);
+    const age = baseProfile.baseAge + getRandomInt(-4, 4);
+    
+    // 각 환자에게 고유한 사진 번호를 배정 (절대 중복 없음)
+    let photoIndex;
+    if (baseProfile.gender === '남성') {
+      photoIndex = malePhotoPool[maleIdx++];
+    } else {
+      photoIndex = femalePhotoPool[femaleIdx++];
+    }
     
     scenarios.push({
       id: `pt-patient-${Date.now()}-${i}`,
-      name: `${profile.lastName}${profile.firstName}`,
-      shortDesc: `${profile.age}세 ${profile.gender}, ${template.chiefComplaint.split(' (')[0]}`,
-      age: profile.age,
-      gender: profile.gender,
+      name: `${lastName}${firstName}`,
+      shortDesc: `${age}세 ${baseProfile.gender}, ${template.chiefComplaint.split(' (')[0]}`,
+      age: age,
+      gender: baseProfile.gender,
       chiefComplaint: template.chiefComplaint,
       initialMessage: template.initialMessage,
       keySymptoms: template.keySymptoms,
-      diagnosisGuide: template.diagnosisGuide
+      diagnosisGuide: template.diagnosisGuide,
+      photoIndex: photoIndex
     });
   }
   return scenarios;
@@ -109,7 +134,7 @@ export const useConversation = () => {
 5. **아주 중요:** 대답이 끝날 때는 반드시 치료사에게 궁금했던 점이나 걱정되는 점을 1개 포함하여 **물음표(?)로 역질문**하며 끝맺으세요! (예: "제가 이상한 걸까요?", "꼭 수술해야 하나요?", "어떻게 하는 게 좋을까요?")`;
 
         const model = genAI.getGenerativeModel({ 
-          model: "gemini-2.5-flash",
+          model: "gemini-flash-latest",
           systemInstruction: systemInstruction 
         });
         
@@ -237,7 +262,7 @@ ${therapistMessages}
 `;
 
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
     const result = await model.generateContent(prompt);
     return result.response.text();
   } catch (error) {

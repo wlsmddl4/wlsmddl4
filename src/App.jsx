@@ -55,19 +55,35 @@ function App() {
           {/* Left Column: Scene */}
           <div className="scene-column" style={{ flex: 1, position: 'relative', borderRight: '2px solid var(--color-border)', backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
             {activePatient ? (
-              <div className={`scene-container ${isTyping ? 'talking-scene' : 'breathing-scene'}`}
-                   style={{
-                     backgroundImage: `url(${getPollinationsImage(activePatient)})`,
-                     backgroundSize: 'contain',
-                     backgroundRepeat: 'no-repeat',
-                     backgroundPosition: 'center center',
-                     width: '100%', 
-                     height: '100%',
-                     position: 'absolute',
-                     top: 0, left: 0, right: 0, bottom: 0,
-                     zIndex: 0,
-                     transition: 'opacity 0.3s ease-in-out'
-                   }}>
+              <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 0 }}>
+                {/* 로딩 텍스트 (이미지가 로드되기 전까지 보임) */}
+                <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', color: '#94a3b8', zIndex: -1 }}>
+                  AI 환자 사진을 생성 중입니다 (5~10초)...
+                </div>
+                
+                {/* 얼굴 윗부분 (머리/눈/코) */}
+                <div className={`scene-container ${!isTyping ? 'breathing-scene' : ''}`}
+                     style={{
+                       backgroundImage: `url(${getPollinationsImage(activePatient)})`,
+                       backgroundSize: 'contain',
+                       backgroundRepeat: 'no-repeat',
+                       backgroundPosition: 'center center',
+                       width: '100%', height: '100%', position: 'absolute', top: 0, left: 0,
+                       clipPath: 'polygon(0 0, 100% 0, 100% 62%, 0 62%)'
+                     }}>
+                </div>
+                
+                {/* 얼굴 아랫부분 (입/턱 - 말할 때 움직임) */}
+                <div className={`scene-container ${isTyping ? 'jaw-talking-scene' : 'breathing-scene'}`}
+                     style={{
+                       backgroundImage: `url(${getPollinationsImage(activePatient)})`,
+                       backgroundSize: 'contain',
+                       backgroundRepeat: 'no-repeat',
+                       backgroundPosition: 'center center',
+                       width: '100%', height: '100%', position: 'absolute', top: 0, left: 0,
+                       clipPath: 'polygon(0 62%, 100% 62%, 100% 100%, 0 100%)'
+                     }}>
+                </div>
               </div>
             ) : (
               <div className="placeholder-overlay">
@@ -122,18 +138,15 @@ function App() {
   );
 }
 
-// Helper to load the locally pre-rendered scene based on the hardcoded patient index
+// Helper to load realistic Korean patient photos instantly using pre-downloaded images
 function getPollinationsImage(patient) {
-  // Extract the trailing index from "pt-patient-TIMESTAMP-INDEX"
-  const parts = patient.id.split('-');
-  const indexStr = parts[parts.length - 1];
-  const index = parseInt(indexStr) || 0;
-  
-  // Safe bounds check
-  const safeIndex = index % 4; 
-  
-  // Use the guaranteed local pre-baked files
-  return `/scenarios/${safeIndex}.jpg`;
+  const genderPrefix = patient.gender === '남성' ? 'm' : 'f';
+  // photoIndex가 있으면 사용, 없으면 이름 해시 기반 fallback
+  const idx = patient.photoIndex !== undefined ? patient.photoIndex : 0;
+  // png 파일이 있으면 png, 없으면 jpg (기존 m0~m3은 png, 새로 추가된 것은 jpg)
+  if (idx <= 3 && genderPrefix === 'm') return `/scenarios/${genderPrefix}${idx}.png`;
+  if (idx <= 1 && genderPrefix === 'f') return `/scenarios/${genderPrefix}${idx}.png`;
+  return `/scenarios/${genderPrefix}${idx}.jpg`;
 }
 
 export default App;

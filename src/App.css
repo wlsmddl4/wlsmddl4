@@ -163,3 +163,12 @@
   justify-content: center;
   z-index: 5;
 }
+
+@keyframes jaw-talk {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(3%); }
+}
+
+.jaw-talking-scene {
+  animation: jaw-talk 0.15s linear infinite alternate;
+}

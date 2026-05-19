@@ -2,11 +2,11 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 async function run() {
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=AIzaSyBC7wR9GL9ow7z0incAmOMto8-wNLRptgk`);
-    const data = await response.json();
-    console.log(data.models.map(m => m.name).filter(n => n.includes("gemini")));
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const result = await model.generateContent("hello");
+    console.log("Success:", result.response.text());
   } catch (e) {
-    console.error("Fetch Error:", e.message);
+    console.error("API Error:", e.message);
   }
 }
 
